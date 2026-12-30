@@ -1658,5 +1658,24 @@ initCountdown();
 initBaru();
 runLoader();
 </script>
+<!-- LATAR LAGU: ganti file lagu.mp3 kalau mau ganti lagu -->
+<audio id="lagu" src="lagu.mp3" loop preload="auto"></audio>
+<button id="btn-lagu" type="button" aria-pressed="false" style="position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:60;min-height:44px;padding:.6rem 1.1rem;border-radius:99px;border:1px solid rgba(232,213,168,.35);background:rgba(15,28,60,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff;font-size:.85rem">♫ Putar lagu</button>
+<script>
+(() => {
+  const a = document.getElementById('lagu'), b = document.getElementById('btn-lagu');
+  a.volume = 0.35;
+  const tampil = () => { b.textContent = a.paused ? '♫ Putar lagu' : '❚❚ Jeda lagu'; b.setAttribute('aria-pressed', !a.paused); };
+  a.onplay = a.onpause = tampil;
+  a.onerror = () => { b.textContent = 'lagu.mp3 tidak ditemukan'; };
+  b.onclick = () => a.paused ? a.play().catch(() => {}) : a.pause();
+  // putar otomatis; kalau diblokir browser, mulai saat sentuhan / klik / tombol pertama
+  const EV = ['pointerup', 'keydown'];
+  const lepas = () => EV.forEach(v => document.removeEventListener(v, mulai, true));
+  function mulai(e) { if (e && b.contains(e.target)) return lepas(); a.play().then(lepas).catch(() => {}); }
+  EV.forEach(v => document.addEventListener(v, mulai, true));
+  mulai();
+})();
+</script>
 </body>
 </html>
